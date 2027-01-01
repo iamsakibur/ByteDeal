@@ -96,18 +96,18 @@ export default function ThemeToggle() {
     <div className="relative" ref={dropdownRef}>
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className="cursor-pointer group relative h-9 px-3 pr-8 rounded-xl bg-white/80 backdrop-blur-sm border border-gray-200/50 hover:bg-white hover:border-gray-300/50 dark:bg-gray-800/80 dark:border-gray-700/50 dark:hover:bg-gray-800 dark:hover:border-gray-600/50 transition-all duration-200 ease-out shadow-sm hover:shadow-md flex items-center gap-2 min-w-[100px]"
+        className="group relative flex h-9 min-w-[100px] cursor-pointer items-center gap-2 rounded-xl border border-border bg-card/90 px-3 pr-8 shadow-sm backdrop-blur-sm transition-all duration-200 ease-out hover:bg-secondary hover:shadow-md"
         aria-label="Toggle theme"
         aria-expanded={isOpen}
       >
-        <div className="text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-gray-100 transition-colors duration-200">
+        <div className="text-foreground/75 transition-colors duration-200 group-hover:text-foreground">
           {getThemeIcon(currentTheme)}
         </div>
-        <span className="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-gray-100 transition-colors duration-200">
+        <span className="text-sm font-medium text-foreground/75 transition-colors duration-200 group-hover:text-foreground">
           {getThemeLabel(currentTheme)}
         </span>
         <svg 
-          className={`absolute right-2 w-3 h-3 text-gray-500 dark:text-gray-400 transition-transform duration-200 ${
+          className={`absolute right-2 h-3 w-3 text-muted-foreground transition-transform duration-200 ${
             isOpen ? 'rotate-180' : ''
           }`} 
           fill="currentColor" 
@@ -120,28 +120,28 @@ export default function ThemeToggle() {
       {isOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
-          <div className="absolute right-0 mt-2 w-40 bg-white/95 backdrop-blur-lg dark:bg-gray-900/95 rounded-2xl shadow-xl border border-gray-200/20 dark:border-gray-700/30 py-2 z-50 animate-in slide-in-from-top-2 duration-200">
-            <div className="px-3 py-1 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider border-b border-gray-100 dark:border-gray-800 mb-1">
+          <div className="absolute right-0 z-50 mt-2 w-40 animate-in slide-in-from-top-2 rounded-2xl border border-border bg-popover/95 py-2 shadow-xl backdrop-blur-lg duration-200">
+            <div className="mb-1 border-b border-border px-3 py-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
               Theme
             </div>
             {themes.map((theme) => (
               <button
                 key={theme}
                 onClick={() => setTheme(theme)}
-                className={`w-full px-3 py-2.5 text-left text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800/50 flex items-center gap-3 transition-all duration-150 group ${
+                className={`group flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm font-medium transition-all duration-150 hover:bg-secondary ${
                   currentTheme === theme 
-                    ? 'bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-300 border-r-2 border-blue-500' 
-                    : 'text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100'
+                    ? 'bg-accent text-accent-foreground border-r-2 border-primary'
+                    : 'text-foreground/75 hover:text-foreground'
                 }`}
               >
                 <div className={`transition-transform duration-150 group-hover:scale-110 ${
-                  currentTheme === theme ? 'text-blue-600 dark:text-blue-400' : ''
+                  currentTheme === theme ? 'text-primary' : ''
                 }`}>
                   {getThemeIcon(theme)}
                 </div>
                 <span className="flex-1">{getThemeLabel(theme)}</span>
                 {currentTheme === theme && (
-                  <div className="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
+                  <div className="h-1.5 w-1.5 rounded-full bg-primary"></div>
                 )}
               </button>
             ))}

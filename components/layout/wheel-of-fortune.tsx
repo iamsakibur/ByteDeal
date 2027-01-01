@@ -122,7 +122,7 @@ const WinningItem = ({
     <div className="text-center animate-[slideUp_0.5s_ease-out]">
       <div
         className={`
-                    p-8 rounded-xl bg-white shadow-2xl
+                    p-8 rounded-2xl border border-border bg-card text-card-foreground shadow-2xl
                     backdrop-blur-lg bg-opacity-90
                     border border-white/20
                     transform transition-all duration-500
@@ -133,7 +133,7 @@ const WinningItem = ({
           <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/10 to-sky-500/10 animate-pulse rounded-lg" />
           <h3
             className={`
-                            text-2xl font-bold text-emerald-600 p-4 mb-8
+                            text-2xl font-bold text-emerald-700 dark:text-emerald-300 p-4 mb-8
                             animate-[pulse_2s_ease-in-out_infinite]
                             [text-shadow:_0_1px_2px_rgb(0_0_0_/_10%)]
                         `}
@@ -153,7 +153,7 @@ const WinningItem = ({
                 />
 
                 {/* Main product content */}
-                <div className="relative bg-gradient-to-br from-white to-gray-50 p-4 rounded-xl shadow-2xl">
+                <div className="relative rounded-xl border border-border bg-gradient-to-br from-card to-secondary p-4 shadow-2xl">
                   {/* Price tag */}
                   <div className="absolute -top-3 -right-3 bg-red-600 text-white px-4 py-1 rounded-full font-black text-lg shadow-lg z-10">
                     FREE!
@@ -180,8 +180,8 @@ const WinningItem = ({
             )}
 
             <div className="text-center space-y-2">
-              <h4 className="text-xl font-bold text-gray-800">You won:</h4>
-              <p className="text-lg text-emerald-600 font-semibold">
+              <h4 className="text-xl font-bold text-foreground">You won:</h4>
+              <p className="text-lg font-semibold text-emerald-700 dark:text-emerald-300">
                 {product.title}
               </p>
               {product.description && (
@@ -302,7 +302,7 @@ const WheelOfFortune = ({ products, winningIndex }: WheelOfFortuneProps) => {
           </div>
         </DialogTitle>
 
-        <div className="flex flex-col items-center justify-center p-8 gap-4 bg-gray-50">
+        <div className="flex flex-col items-center justify-center gap-4 bg-background p-8 text-foreground">
           <div
             className={`
                             relative w-[350px] h-[350px] md:w-[600px] md:h-[600px] transition-all duration-1000 ease-in-out transform
@@ -323,7 +323,7 @@ const WheelOfFortune = ({ products, winningIndex }: WheelOfFortuneProps) => {
             {/* Wheel */}
             <div
               className={`
-                                absolute inset-0 rounded-full overflow-hidden border-8 border-gray-200
+                                absolute inset-0 overflow-hidden rounded-full border-8 border-border
                                 shadow-[0_0_20px_rgba(0,0,0, 0.2)]
                                 ${!isSpinning && !hasSpun && "animate-[float_3s_ease-in-out_infinite]"}
                             `}

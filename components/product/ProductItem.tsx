@@ -9,12 +9,12 @@ type ProductItemProps = {
 }
 const ProductItem = ({ product }: ProductItemProps) => {
   return (
-    <div className='bg-white dark:bg-gray-800 rounded-lg overflow-hidden relative shadow-sm hover:shadow-md dark:shadow-gray-900/20 transition-all duration-200'>
+    <article className='group relative overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:shadow-black/20'>
         <div className='absolute top-2 right-2 z-10'>
             <span className='bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full animate-bounce dark:bg-red-600'>HOT!</span>
         </div>
 
-        <div className='relative h-48 w-full bg-white dark:bg-gray-700/50'>
+        <div className='relative h-48 w-full bg-secondary/60'>
             {product.image && (
                 <Image
                     src={urlFor(product.image).width(256).url()}
@@ -27,25 +27,25 @@ const ProductItem = ({ product }: ProductItemProps) => {
         </div>
 
         <div className='p-4'>
-            <h3 className='text-sm font-medium line-clamp-2 h-10 mb-1 dark:text-gray-100'>{product.title}</h3>
+            <h3 className='mb-2 line-clamp-2 h-10 text-sm font-semibold text-card-foreground'>{product.title}</h3>
             <div className='flex flex-col'>
                 <div className='flex items-center gap-2'>
-                    <span className='text-lg font-bold text-red-500 dark:text-red-400'>${(product.price || 0).toFixed(2)}</span>
-                    <span className='text-sm text-gray-400 line-through dark:text-gray-500'>${((product.price || 0) * 5).toFixed(2)}</span>
+                    <span className='text-lg font-bold text-primary'>${(product.price || 0).toFixed(2)}</span>
+                    <span className='text-sm text-muted-foreground line-through'>${((product.price || 0) * 5).toFixed(2)}</span>
                 </div>
-                <div className='text-xs text-green-500 dark:text-green-400 font-semibold mb-2'>
+                <div className='mb-3 text-xs font-medium text-emerald-700 dark:text-emerald-300'>
                     🔥 {100 + Math.abs(product._id.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0) % 500)}+ sold in last 24h
                 </div>
                 <Link 
                     href={`/product/${product._id}`}
-                    className='w-full text-center bg-gradient-to-r from-red-500 to-orange-500 text-white py-2 rounded-full text-sm font-bold hover:brightness-110 dark:hover:brightness-125 transition-all duration-200 shadow-md hover:shadow-lg dark:shadow-red-900/30'
+                    className='w-full rounded-xl bg-gradient-to-r from-red-700 to-red-600 py-2.5 text-center text-sm font-bold text-white shadow-md shadow-red-900/15 transition-all duration-200 hover:brightness-110 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card'
                 >
                     GRAB IT NOW!
                 </Link>
-                <div className='text-xs text-red-500 dark:text-red-400 text-center mt-1 animate-pulse'>⚡ Limited time offer!</div>
+                <div className='mt-2 text-center text-xs font-medium text-primary'>⚡ Limited time offer!</div>
             </div>
         </div>
-    </div>
+    </article>
   )
 }
 

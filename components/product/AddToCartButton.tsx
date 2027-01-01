@@ -44,15 +44,16 @@ const AddToCartButton = ({ product }: AddToCartButtonProps) => {
       onClick={handleAddToCart}
       disabled={isLoading}
       className={`
-            w-full mt-6 bg-gradient-to-r from-red-500 to-red-600
+            w-full mt-6 bg-gradient-to-r from-red-700 to-red-600
             text-white py-4 rounded-full font-bold text-xl
-            hover:from-red-600 hover:to-red-700
+            hover:from-red-800 hover:to-red-700
             transition-all transform
             hover:scale-[1.02] active:scale-[1.02]
-            shadow-xl flex items-center justify-center gap-3
+            shadow-lg shadow-red-900/20 flex items-center justify-center gap-3
             disabled:opacity-80 disabled:cursor-not-allowed
             disabled:hover:scale-100 disabled:active:scale-100
-            disabled:hover:from-red-500 disabled:hover:to-red-600
+            disabled:hover:from-red-700 disabled:hover:to-red-600
+            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2
         `}
     >
       {isLoading ? (
@@ -80,7 +81,7 @@ const AddToCartButton = ({ product }: AddToCartButtonProps) => {
       )}
     </button>
     {error && (
-      <p role="alert" className="text-sm text-red-600">
+      <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-300">
         {error}
       </p>
     )}

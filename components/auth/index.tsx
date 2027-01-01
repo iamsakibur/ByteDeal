@@ -75,17 +75,17 @@ export function UserButton({
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-label="Account menu"
-        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-indigo-600 text-sm font-bold text-white"
+        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground shadow-sm shadow-red-900/20"
       >
         {user.firstName.charAt(0).toUpperCase()}
       </button>
       {open && (
-        <div className={`absolute z-50 ${placement === "top" ? "bottom-full left-0 mb-2" : "right-0 mt-2"} w-56 rounded-xl border border-gray-200 bg-white p-2 shadow-xl dark:border-gray-700 dark:bg-gray-900`}>
-          <p className="truncate px-2 py-1 text-xs text-gray-500">{user.email}</p>
+        <div className={`absolute z-50 ${placement === "top" ? "bottom-full left-0 mb-2" : "right-0 mt-2"} w-56 rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-xl`}>
+          <p className="truncate px-2 py-1 text-xs text-muted-foreground">{user.email}</p>
           <button
             type="button"
             onClick={handleSignOut}
-            className="w-full cursor-pointer rounded-lg px-2 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-800"
+            className="w-full cursor-pointer rounded-lg px-2 py-2 text-left text-sm transition-colors hover:bg-secondary"
           >
             Sign out
           </button>

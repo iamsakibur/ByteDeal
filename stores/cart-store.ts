@@ -45,44 +45,56 @@ const hydrate = async () => {
 
 export const useCartStore = create<CartStore>()(
   persist(
-    (set, get) => ({
-      items: [],
-      isOpen: false,
-      isLoaded: false,
-      cartId: null,
+    (set, get) => {
+      let revision = 0;
 
-      // The server response is the single source of truth for cart contents
-      setCart: (cart) =>
-        set({ cartId: cart?.id ?? null, items: cart?.items ?? [], isLoaded: true }),
+      return {
+        items: [],
+        isOpen: false,
+        isLoaded: false,
+        cartId: null,
 
-      addItem: async (sanityProductId, quantity = 1) => {
-        await hydrate();
-        get().setCart(await addCartItem(get().cartId, sanityProductId, quantity));
-      },
+        // The server response is the single source of truth for cart contents
+        setCart: (cart) => {
+          revision += 1;
+          set({ cartId: cart?.id ?? null, items: cart?.items ?? [], isLoaded: true });
+        },
 
-      removeItem: async (id) => {
-        const { cartId } = get();
-        if (cartId) get().setCart(await removeCartItem(cartId, id));
-      },
+        addItem: async (sanityProductId, quantity = 1) => {
+          await hydrate();
+          get().setCart(await addCartItem(get().cartId, sanityProductId, quantity));
+        },
 
-      updateQuantity: async (id, quantity) => {
-        const { cartId, items } = get();
-        const item = items.find((i) => i.id === id);
-        if (!cartId || !item || isPrize(item)) return;
-        get().setCart(await updateCartItem(cartId, item.sanityProductId, { quantity }));
-      },
+        removeItem: async (id) => {
+          const { cartId } = get();
+          if (cartId) get().setCart(await removeCartItem(cartId, id));
+        },
 
-      syncWithUser: async () => {
-        await hydrate();
-        const { cartId } = get();
-        get().setCart((await syncCartWithUser(cartId)) ?? (await getCart(cartId)));
-      },
+        updateQuantity: async (id, quantity) => {
+          const { cartId, items } = get();
+          const item = items.find((i) => i.id === id);
+          if (!cartId || !item || isPrize(item)) return;
+          get().setCart(await updateCartItem(cartId, item.sanityProductId, { quantity }));
+        },
 
-      clearCart: () => set({ items: [] }),
-      open: () => set({ isOpen: true }),
-      close: () => set({ isOpen: false }),
+        syncWithUser: async () => {
+          await hydrate();
+          const { cartId } = get();
+          const syncRevision = revision;
+          const cart = (await syncCartWithUser(cartId)) ?? (await getCart(cartId));
 
-    }),
+          // A mutation may have completed while these initial contents loaded.
+          if (revision === syncRevision) get().setCart(cart);
+        },
+
+        clearCart: () => {
+          revision += 1;
+          set({ items: [] });
+        },
+        open: () => set({ isOpen: true }),
+        close: () => set({ isOpen: false }),
+      };
+    },
     {
       name: "cart-storage",
       partialize: (state) => ({ items: state.items, cartId: state.cartId }),

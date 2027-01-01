@@ -67,29 +67,29 @@ const Cart = () => {
       />
 
       <div
-        className={`fixed right-0 top-0 h-full w-full sm:w-[420px] bg-white dark:bg-gray-900 shadow-2xl dark:shadow-gray-800/20
+        className={`fixed right-0 top-0 h-full w-full bg-background text-foreground shadow-2xl sm:w-[420px]
                     transform transition-all duration-300 ease-in-out z-50
                     ${isOpen ? "translate-x-0" : "translate-x-full"}
-                    border-l border-gray-200 dark:border-gray-800
+                    border-l border-border
                 `}
       >
         <div className="flex flex-col h-full">
           {/* Cart Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 transition-colors duration-200">
+          <div className="flex items-center justify-between border-b border-border bg-card px-6 py-4 transition-colors duration-200">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-gray-100 dark:bg-gray-800 rounded-lg transition-colors duration-200">
-                <ShoppingCart className="w-5 h-5 text-gray-900 dark:text-white" />
+              <div className="rounded-lg bg-secondary p-2 transition-colors duration-200">
+                <ShoppingCart className="h-5 w-5 text-primary" />
               </div>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+              <h2 className="text-lg font-semibold text-foreground">
                 Your Cart
               </h2>
-              <span className="bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-200 px-3 py-1 rounded-full text-sm font-medium transition-colors duration-200">
+              <span className="rounded-full bg-secondary px-3 py-1 text-sm font-medium text-secondary-foreground transition-colors duration-200">
                 {totalItems} {totalItems === 1 ? "item" : "items"}
               </span>
             </div>
             <button
               onClick={close}
-              className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-all duration-200 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black dark:focus:ring-white dark:focus:ring-offset-gray-900"
+              className="rounded-full p-2 text-muted-foreground transition-all duration-200 hover:bg-secondary hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
               aria-label="Close cart"
             >
               <X className="w-5 h-5" />
@@ -100,19 +100,19 @@ const Cart = () => {
           <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
             {items.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full p-6 text-center">
-                <div className="w-24 h-24 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-6 transition-colors duration-200">
-                  <ShoppingCart className="w-10 h-10 text-gray-400" />
+                <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-secondary transition-colors duration-200">
+                  <ShoppingCart className="h-10 w-10 text-muted-foreground" />
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
+                <h3 className="mb-3 text-xl font-semibold text-foreground">
                   Your cart is empty
                 </h3>
-                <p className="text-gray-500 dark:text-gray-400 mb-6 max-w-md">
+                <p className="mb-6 max-w-md text-muted-foreground">
                   Looks like you haven&apos;t added any items to your cart yet!
                 </p>
                 <Link
                   href="/"
                   onClick={close}
-                  className="bg-black hover:bg-gray-900 text-white px-8 py-3 rounded-lg font-medium transition-all duration-200 transform hover:scale-[1.02] active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black dark:focus:ring-white dark:focus:ring-offset-gray-900 dark:bg-white dark:text-black dark:hover:bg-gray-200"
+                  className="rounded-xl bg-gradient-to-r from-red-700 to-red-600 px-8 py-3 font-semibold text-white shadow-md shadow-red-900/15 transition-all duration-200 hover:scale-[1.02] hover:from-red-800 hover:to-red-700 active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
                 >
                   Continue Shopping
                 </Link>
@@ -122,9 +122,9 @@ const Cart = () => {
                 {items.map((item) => (
                   <div
                     key={"cart-item-" + item.id}
-                    className="flex gap-4 p-4 hover:bg-gray-50 dark:hover:bg-gray-800/50 rounded-xl transition-all duration-200 hover:shadow-sm dark:hover:shadow-gray-800/20"
+                    className="flex gap-4 rounded-xl p-4 transition-all duration-200 hover:bg-secondary/70 hover:shadow-sm"
                   >
-                    <div className="relative w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 border border-gray-200 dark:border-gray-700">
+                    <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-xl border border-border">
                       <Image
                         src={item.image || "/placeholder-product.svg"}
                         alt={item.title}
@@ -134,29 +134,29 @@ const Cart = () => {
                       />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-medium text-gray-900 dark:text-gray-100 truncate">
+                      <h3 className="truncate font-medium text-foreground">
                         {item.title}
                       </h3>
-                      <div className="text-sm font-medium text-gray-900 dark:text-white mt-1">
+                      <div className="mt-1 text-sm font-medium text-foreground">
                         {formatPrice(item.price)}
                       </div>
                       <div className="flex items-center gap-3 mt-3">
                         {isPrize(item) ? (
-                          <span className="text-sm text-gray-500">Qty: 1</span>
+                          <span className="text-sm text-muted-foreground">Qty: 1</span>
                         ) : (
                         <select
                           value={item.quantity}
                           onChange={(e) =>
                             updateQuantity(item.id, Number(e.target.value))
                           }
-                          className="border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-1.5 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 focus:ring-2 focus:ring-black dark:focus:ring-white focus:ring-offset-2 focus:outline-none transition-shadow hover:border-gray-300 dark:hover:border-gray-600 focus:border-black dark:focus:border-white"
+                          className="rounded-lg border border-input bg-background px-3 py-1.5 text-sm text-foreground transition-shadow focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
                           aria-label={`Quantity for ${item.title}`}
                         >
                           {Array.from({ length: MAX_QUANTITY }, (_, i) => i + 1).map((num) => (
                             <option
                               key={`cart-qty-select-${item.id}-${num}`}
                               value={num}
-                              className="bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200"
+                              className="bg-background text-foreground"
                             >
                               Qty: {num}
                             </option>
@@ -165,7 +165,7 @@ const Cart = () => {
                         )}
                         <button
                           onClick={() => removeItem(item.id)}
-                          className="text-sm text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-200 transition-colors font-medium px-2 py-1 rounded-md hover:bg-red-50 dark:hover:bg-red-900/30"
+                          className="rounded-md px-2 py-1 text-sm font-medium text-primary transition-colors hover:bg-accent hover:text-accent-foreground"
                           aria-label={`Remove ${item.title} from cart`}
                         >
                           Remove
@@ -180,20 +180,20 @@ const Cart = () => {
 
           {/* Cart Footer */}
           {items.length > 0 && (
-            <div className="border-t">
+            <div className="border-t border-border bg-card">
               {/* Shipping progress */}
               {remainingForFreeShipping > 0 ? (
-                <div className="p-4 bg-blue-50 dark:bg-blue-900/30 border-b border-blue-100 dark:border-blue-800/50">
-                  <div className="flex items-center gap-2 text-blue-800 dark:text-blue-200 mb-2">
+                <div className="border-b border-red-200/70 bg-red-50 p-4 dark:border-red-900/50 dark:bg-red-950/25">
+                  <div className="mb-2 flex items-center gap-2 text-red-800 dark:text-red-200">
                     <span className="text-lg">🚚</span>
                     <span className="font-medium">
                       Add {formatPrice(remainingForFreeShipping)} more for FREE
                       shipping
                     </span>
                   </div>
-                  <div className="w-full bg-blue-200 dark:bg-blue-800/50 rounded-full h-2 overflow-hidden transition-colors duration-200">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-red-200 dark:bg-red-900/50 transition-colors duration-200">
                     <div
-                      className="bg-blue-600 dark:bg-blue-400 h-2 rounded-full transition-all duration-700 ease-out"
+                      className="h-2 rounded-full bg-gradient-to-r from-red-700 to-red-500 transition-all duration-700 ease-out"
                       style={{
                         width: `${Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100)}%`,
                         transitionProperty: "width, background-color",
@@ -213,32 +213,32 @@ const Cart = () => {
               )}
 
               {/* Order summary & checkout */}
-              <div className="p-6 space-y-6">
+              <div className="space-y-6 p-6">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-500 dark:text-gray-400">
+                    <span className="text-muted-foreground">
                       Subtotal
                     </span>
-                    <span className="font-medium text-gray-900 dark:text-white">
+                    <span className="font-medium text-foreground">
                       {formatPrice(subtotal)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-500 dark:text-gray-400">
+                    <span className="text-muted-foreground">
                       Shipping
                     </span>
-                    <span className="font-medium text-gray-900 dark:text-white">
+                    <span className="font-medium text-foreground">
                       {shipping > 0 ? formatPrice(shipping) : "FREE"}
                     </span>
                   </div>
                 </div>
 
-                <div className="border-t border-gray-200 dark:border-gray-800 pt-6 space-y-6">
+                <div className="space-y-6 border-t border-border pt-6">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-lg text-gray-900 dark:text-white">
+                    <span className="text-lg font-semibold text-foreground">
                       Total
                     </span>
-                    <span className="font-bold text-lg text-gray-900 dark:text-white">
+                    <span className="text-lg font-bold text-foreground">
                       {formatPrice(total)}
                     </span>
                   </div>
@@ -250,7 +250,7 @@ const Cart = () => {
                   )}
 
                   <button
-                    className="w-full bg-black hover:bg-gray-900 text-white py-4 rounded-xl font-semibold transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98] focus:ring-2 focus:ring-offset-2 focus:ring-black dark:bg-white dark:text-black dark:hover:bg-gray-200 dark:focus:ring-white dark:focus:ring-offset-gray-900 focus:outline-none disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none"
+                    className="w-full rounded-xl bg-gradient-to-r from-red-700 to-red-600 py-4 font-semibold text-white shadow-lg shadow-red-900/20 transition-all duration-200 hover:scale-[1.02] hover:from-red-800 hover:to-red-700 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-card disabled:transform-none disabled:cursor-not-allowed disabled:opacity-70"
                     onClick={handleCheckout}
                     disabled={loadingProceed || items.length === 0}
                     aria-busy={loadingProceed}
@@ -259,20 +259,20 @@ const Cart = () => {
                   </button>
 
                   <div className="space-y-3 pt-2">
-                    <div className="flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
-                      <div className="p-1.5 bg-gray-100 dark:bg-gray-800 rounded-md">
+                    <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                      <div className="rounded-md bg-secondary p-1.5">
                         <span className="text-base">🔒</span>
                       </div>
                       <span>Secure checkout</span>
                     </div>
-                    <div className="flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
-                      <div className="p-1.5 bg-gray-100 dark:bg-gray-800 rounded-md">
+                    <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                      <div className="rounded-md bg-secondary p-1.5">
                         <span className="text-base">🔄</span>
                       </div>
                       <span>30-day returns</span>
                     </div>
-                    <div className="flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
-                      <div className="p-1.5 bg-gray-100 dark:bg-gray-800 rounded-md">
+                    <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                      <div className="rounded-md bg-secondary p-1.5">
                         <span className="text-base">💳</span>
                       </div>
                       <span>All major payment methods</span>

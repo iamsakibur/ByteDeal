@@ -33,7 +33,7 @@ const HeaderSearchBar = () => {
             <div className="relative">
                 <div className='absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none'>
                     <svg 
-                        className='h-4 w-4 text-gray-500 dark:text-gray-400' 
+                        className='h-4 w-4 text-muted-foreground'
                         fill='none' 
                         viewBox='0 0 24 24' 
                         stroke='currentColor'
@@ -55,9 +55,8 @@ const HeaderSearchBar = () => {
                     onChange={(e) => setQuery(e.target.value)}
 
                     placeholder='Search...'
-                    className='w-28 pl-8 pr-2 py-1 text-sm border border-gray-200 dark:border-gray-700 rounded-md 
-                             focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors
-                             bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500'
+                    className='w-28 rounded-lg border border-input bg-card py-1 pl-8 pr-2 text-sm text-card-foreground placeholder:text-muted-foreground
+                             transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30'
                     aria-label='Search products'
                 />
             </div>

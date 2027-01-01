@@ -49,23 +49,23 @@ const MobileMenu = ({ isOpen, onClose, categorySelector }: MobileMenuProps) => {
 
       {/* Menu Panel */}
       <div
-        className={`fixed left-0 top-0 z-50 h-screen w-[85%] max-w-sm bg-white shadow-2xl transition-transform duration-300 ease-in-out dark:bg-gray-900 ${
+        className={`fixed left-0 top-0 z-50 h-screen w-[85%] max-w-sm border-r border-border bg-background text-foreground shadow-2xl transition-transform duration-300 ease-in-out ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="flex h-full flex-col">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-gray-200 p-4 dark:border-gray-800">
+          <div className="flex items-center justify-between border-b border-border p-4">
             <Link
               href="/"
-              className="text-xl font-bold text-gray-900 dark:text-white"
+              className="text-xl font-bold tracking-tight text-foreground"
               onClick={onClose}
             >
               ByteDeal
             </Link>
             <button
               onClick={onClose}
-              className="rounded-full p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+              className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               aria-label="Close menu"
             >
               <X size={24} />
@@ -79,7 +79,7 @@ const MobileMenu = ({ isOpen, onClose, categorySelector }: MobileMenuProps) => {
                 Home
               </MobileNavItem>
               <div className="py-2">
-                <h3 className="px-4 pb-2 text-sm font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                <h3 className="px-4 pb-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                   Categories
                 </h3>
                 {categorySelector}
@@ -98,7 +98,7 @@ const MobileMenu = ({ isOpen, onClose, categorySelector }: MobileMenuProps) => {
               </MobileNavItem>
             </div>
 
-            <div className="mt-8 border-t border-gray-200 pt-4 dark:border-gray-800">
+            <div className="mt-8 border-t border-border pt-4">
               <div className="space-y-1 px-4">
                 <MobileNavItem href="/account" onClick={onClose}>
                   My Account
@@ -117,12 +117,12 @@ const MobileMenu = ({ isOpen, onClose, categorySelector }: MobileMenuProps) => {
           </nav>
 
           {/* Footer */}
-          <div className="border-t border-gray-200 p-4 dark:border-gray-800">
+          <div className="border-t border-border p-4">
             <div className="flex items-center justify-between">
               <SignedIn>
                 <div className="flex items-center gap-3">
                   <UserButton afterSignOutUrl="/" placement="top" />
-                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <span className="text-sm font-medium text-foreground/80">
                     Your Account
                   </span>
                 </div>
@@ -131,7 +131,7 @@ const MobileMenu = ({ isOpen, onClose, categorySelector }: MobileMenuProps) => {
               <SignedOut>
                 <SignInButton
                   onClick={onClose}
-                  className="rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 px-4 py-2 text-sm font-medium text-white transition-all hover:from-indigo-700 hover:to-purple-700"
+                  className="rounded-full bg-gradient-to-r from-red-700 to-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-red-900/20 transition-all hover:from-red-800 hover:to-red-700"
                 >
                   Sign In
                 </SignInButton>
@@ -143,7 +143,7 @@ const MobileMenu = ({ isOpen, onClose, categorySelector }: MobileMenuProps) => {
             <div className="mt-4 flex justify-center">
               <button
                 type="button"
-                className="flex cursor-pointer items-center gap-2 text-sm font-medium text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
+                className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-primary hover:opacity-80"
                 onClick={() => {
                   onClose();
                   openCart();
@@ -151,7 +151,7 @@ const MobileMenu = ({ isOpen, onClose, categorySelector }: MobileMenuProps) => {
               >
                 <span>View Cart</span>
                 {totalItems > 0 && (
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-xs text-white">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
                     {totalItems}
                   </span>
                 )}
@@ -177,7 +177,7 @@ const MobileNavItem = ({
   <Link
     href={href}
     onClick={onClick}
-    className="block rounded-lg px-4 py-3 text-base font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white"
+    className="block rounded-lg px-4 py-3 text-base font-medium text-foreground/80 transition-colors hover:bg-secondary hover:text-foreground"
   >
     {children}
   </Link>

@@ -22,30 +22,30 @@ export default async function CheckoutSuccessPage({
   }
 
   return (
-    <div className="min-h-[60vh] flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+    <div className="flex min-h-[60vh] items-center justify-center bg-background">
       <div className="max-w-md w-full mx-auto p-6">
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 text-center">
+        <div className="rounded-2xl border border-border bg-card p-8 text-center text-card-foreground shadow-xl shadow-black/5">
           <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
             <svg className="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+          <h1 className="mb-2 text-2xl font-bold tracking-tight text-foreground">
             Thank you for your order!
           </h1>
-          <p className="text-gray-600 dark:text-gray-300 mb-6">
+          <p className="mb-6 text-muted-foreground">
             {paid
               ? "We have received your order, and will send you a confirmation email shortly!"
               : "Your payment is still processing. We will confirm your order once it clears."}
           </p>
-          <div className="text-sm text-gray-500 dark:text-gray-400">
+          <div className="text-sm text-muted-foreground">
             Order total:{" "}
             {new Intl.NumberFormat("en-US", {
               style: "currency",
               currency: session.currency ?? "usd",
             }).format((session.amount_total ?? 0) / 100)}
           </div>
-          <div className="text-sm text-gray-500 dark:text-gray-400">
+          <div className="text-sm text-muted-foreground">
             Order email: {session.customer_details?.email}
           </div>
         </div>

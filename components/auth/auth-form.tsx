@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 
 const input =
-  "w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-gray-700";
+  "w-full rounded-xl border border-input bg-background px-4 py-3 text-foreground shadow-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40";
 
 export default function AuthForm({
   mode,
@@ -29,10 +29,13 @@ export default function AuthForm({
   }, [state.redirectTo]);
 
   return (
-    <form action={action} className="w-full max-w-sm space-y-4 p-6">
-      <h1 className="text-2xl font-bold">
+    <form action={action} className="w-full max-w-sm space-y-5 rounded-2xl border border-border bg-card p-8 text-card-foreground shadow-xl shadow-black/5">
+      <div className="space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">ByteDeal account</p>
+        <h1 className="text-2xl font-bold tracking-tight">
         {mode === "sign-in" ? "Sign in" : "Create account"}
-      </h1>
+        </h1>
+      </div>
       <input type="hidden" name="redirect_url" value={redirectUrl} />
       {mode === "sign-up" && (
         <input
@@ -69,20 +72,20 @@ export default function AuthForm({
         required
       />
       {state.error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-700 dark:text-red-300">
           {state.error}
         </p>
       )}
       <button
         type="submit"
         disabled={pending || Boolean(state.redirectTo)}
-        className="w-full cursor-pointer rounded-lg bg-indigo-600 py-2 font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+        className="w-full cursor-pointer rounded-xl bg-gradient-to-r from-red-700 to-red-600 py-3 font-semibold text-white shadow-md shadow-red-900/20 transition hover:from-red-800 hover:to-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
       >
         {pending ? "Please wait..." : mode === "sign-in" ? "Sign in" : "Sign up"}
       </button>
       <Link
         href={`/${other}?redirect_url=${encodeURIComponent(redirectUrl)}`}
-        className="block text-center text-sm text-indigo-600"
+        className="block text-center text-sm font-medium text-primary hover:underline"
       >
         {mode === "sign-in" ? "New here? Create an account" : "Already have an account? Sign in"}
       </Link>

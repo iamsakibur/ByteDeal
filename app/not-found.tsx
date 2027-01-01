@@ -6,21 +6,21 @@ export default function NotFound() {
   const router = useRouter();
   
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-purple-100 dark:from-[#121212] dark:to-[#0a0722] flex flex-col items-center justify-center p-4">
-      <div className="max-w-3xl w-full bg-white dark:bg-[#1a1a2e] rounded-2xl shadow-xl dark:shadow-2xl dark:shadow-indigo-900/20 overflow-hidden transition-all hover:shadow-2xl dark:hover:shadow-indigo-900/30">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
+      <div className="w-full max-w-3xl overflow-hidden rounded-3xl border border-border bg-card text-card-foreground shadow-2xl shadow-black/10 transition-shadow hover:shadow-black/15 dark:shadow-black/30">
         <div className="p-8 md:p-12">
           <div className="flex justify-center mb-8">
-            <div className="bg-indigo-100 dark:bg-indigo-900/30 p-6 rounded-full animate-pulse">
-              <Rocket className="text-indigo-600 dark:text-indigo-400 w-16 h-16" strokeWidth={1.5} />
+            <div className="rounded-full bg-accent p-6">
+              <Rocket className="h-16 w-16 text-primary" strokeWidth={1.5} />
             </div>
           </div>
           
           <div className="text-center mb-10">
-            <h1 className="text-8xl md:text-9xl font-bold text-indigo-600 dark:text-indigo-500 mb-4">404</h1>
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-800 dark:text-indigo-100 mb-4">
+            <h1 className="mb-4 text-8xl font-bold tracking-tighter text-primary md:text-9xl">404</h1>
+            <h2 className="mb-4 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
               Page Not Found
             </h2>
-            <p className="text-gray-600 dark:text-indigo-200/80 max-w-md mx-auto">
+            <p className="mx-auto max-w-md text-muted-foreground">
               The page you are looking for might have been moved, deleted, or never existed.
             </p>
           </div>
@@ -28,7 +28,7 @@ export default function NotFound() {
           <div className="flex flex-col sm:flex-row justify-center gap-4">
             <button
               onClick={() => router.back()}
-              className="bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 dark:from-violet-700 dark:to-indigo-800 dark:hover:from-violet-800 dark:hover:to-indigo-900"
+              className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-red-700 to-red-600 px-5 py-3 font-semibold text-white shadow-md shadow-red-900/20 transition hover:from-red-800 hover:to-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               <ArrowLeft className="w-5 h-5 mr-2" />
               Get Back
@@ -36,7 +36,7 @@ export default function NotFound() {
             
             <button 
               onClick={() => window.location.reload()} 
-              className="dark:bg-indigo-900/50 dark:hover:bg-indigo-900 dark:text-indigo-100 dark:border dark:border-indigo-800"
+              className="inline-flex items-center justify-center rounded-xl border border-border bg-secondary px-5 py-3 font-semibold text-secondary-foreground transition hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               Try Again
             </button>
@@ -50,14 +50,14 @@ export default function NotFound() {
                 aria-label="Search our site"
                 required
                 placeholder="Search our site..."
-                className="w-full py-3 px-4 pl-12 border border-gray-300 dark:border-indigo-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 bg-transparent dark:bg-indigo-900/20 dark:text-indigo-100 dark:placeholder-indigo-400"
+                className="w-full rounded-xl border border-input bg-background px-4 py-3 pl-12 text-foreground shadow-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
               />
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-indigo-500 w-5 h-5" />
+              <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
             </form>
           </div>
         </div>
         
-        <div className="bg-gray-50 dark:bg-indigo-900/30 p-6 text-center text-gray-500 dark:text-indigo-400 text-sm">
+        <div className="border-t border-border bg-secondary/60 p-6 text-center text-sm text-muted-foreground">
           © {new Date().getFullYear()} Sakibur Rahman • All Rights Reserved
         </div>
       </div>

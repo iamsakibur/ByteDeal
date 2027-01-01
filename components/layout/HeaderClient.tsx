@@ -41,7 +41,7 @@ const HeaderClient = ({ categorySelector }: HeaderClientProps) => {
   }, []);
 
   return (
-    <header className="w-full sticky top-0 z-50 dark:bg-gray-950/80">
+    <header className="sticky top-0 z-50 w-full">
       <MobileMenu 
         isOpen={mobileMenuOpen} 
         onClose={() => setMobileMenuOpen(false)}
@@ -53,13 +53,13 @@ const HeaderClient = ({ categorySelector }: HeaderClientProps) => {
       >
         <AnnouncementBar />
 
-        <div className="w-full flex justify-between items-center py-3 sm:py-4 bg-white/80 dark:bg-gray-950/80 shadow-sm border-b border-gray-100 dark:border-gray-800 backdrop-blur-sm">
+        <div className="flex w-full items-center justify-between border-b border-border bg-background/90 py-3 shadow-sm backdrop-blur-xl sm:py-4">
           <div className="flex justify-between items-center w-full px-3 sm:px-4 md:px-6 max-w-7xl mx-auto">
             {/* Left section - Menu and Logo */}
             <div className="flex items-center gap-2 sm:gap-4 md:gap-6">
               {/* Mobile Menu Button */}
               <button
-                className="cursor-pointer text-gray-700 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white md:hidden"
+                className="cursor-pointer text-foreground/80 transition-colors hover:text-primary md:hidden"
                 aria-label="Menu"
                 onClick={() => setMobileMenuOpen(true)}
               >
@@ -69,7 +69,7 @@ const HeaderClient = ({ categorySelector }: HeaderClientProps) => {
               {/* Mobile Logo */}
               <Link
                 href="/"
-                className="md:hidden text-xl font-bold text-gray-900 dark:text-white whitespace-nowrap"
+                className="whitespace-nowrap text-xl font-bold tracking-tight text-foreground md:hidden"
               >
                 ByteDeal
               </Link>
@@ -79,13 +79,13 @@ const HeaderClient = ({ categorySelector }: HeaderClientProps) => {
                 {categorySelector}
                 <Link
                   href="/sale"
-                  className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white transition-colors duration-200 whitespace-nowrap"
+                  className="whitespace-nowrap text-foreground/75 transition-colors duration-200 hover:text-primary"
                 >
                   Sale
                 </Link>
                 <Link
                   href="/new-arrivals"
-                  className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white transition-colors duration-200 whitespace-nowrap"
+                  className="whitespace-nowrap text-foreground/75 transition-colors duration-200 hover:text-primary"
                 >
                   New Arrivals
                 </Link>
@@ -103,7 +103,7 @@ const HeaderClient = ({ categorySelector }: HeaderClientProps) => {
               <div className="hidden md:block">
                 <Link
                   href="/"
-                  className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white"
+                  className="text-xl font-bold tracking-tight text-foreground md:text-2xl"
                 >
                   ByteDeal
                 </Link>
@@ -122,14 +122,14 @@ const HeaderClient = ({ categorySelector }: HeaderClientProps) => {
                   <UserButton />
                 </SignedIn>
                 <SignedOut>
-                  <SignInButton className="cursor-pointer bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 dark:from-indigo-700 dark:to-purple-800 dark:hover:from-indigo-800 dark:hover:to-purple-900 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-sm sm:text-base font-medium transition-colors duration-200 whitespace-nowrap">
+                  <SignInButton className="cursor-pointer whitespace-nowrap rounded-full bg-gradient-to-r from-red-700 to-red-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm shadow-red-900/20 transition hover:from-red-800 hover:to-red-700 sm:px-4 sm:py-2 sm:text-base">
                       Sign In
                   </SignInButton>
                 </SignedOut>
                 
                 <button
                   onClick={open}
-                  className="cursor-pointer relative text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white transition-colors duration-200"
+                  className="relative cursor-pointer text-foreground/75 transition-colors duration-200 hover:text-primary"
                   aria-label="Cart"
                 >
                   <svg
@@ -147,7 +147,7 @@ const HeaderClient = ({ categorySelector }: HeaderClientProps) => {
                     />
                   </svg>
                   {totalItems > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-bold rounded-full min-w-[18px] h-4 flex items-center justify-center">
+                    <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[18px] items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
                       {totalItems}
                     </span>
                   )}
@@ -166,7 +166,7 @@ const HeaderClient = ({ categorySelector }: HeaderClientProps) => {
 // ... (AnnouncementBar remains the same)
 const AnnouncementBar = () => {
   return (
-    <div className="w-full bg-black py-2 dark:bg-gray-900 border-b border-gray-800">
+    <div className="w-full border-b border-white/10 bg-stone-950 py-2 text-white dark:bg-stone-900">
       <div className="container mx-auto flex items-center justify-center px-4 sm:px-6 lg:px-8">
         <span className="text-center text-xs sm:text-sm font-medium tracking-wide text-white/90">
           FREE SHIPPING ON ORDERS OVER $15.00 • FREE RETURNS

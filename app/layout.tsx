@@ -62,7 +62,7 @@ export default function RootLayout({
   return (
     <AuthProvider>
       <html lang="en" className="scroll-smooth">
-        <body className={`${inter.className} antialiased bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-200`}>
+        <body className={`${inter.className} antialiased bg-background text-foreground transition-colors duration-200`}>
           <Header />
           <main className="min-h-[calc(100vh-200px)]">
             {children}
