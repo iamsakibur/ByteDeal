@@ -1,12 +1,11 @@
-import { existsSync } from "node:fs";
+import { loadEnvConfig } from "@next/env";
 import { defineConfig } from "prisma/config";
 
-// Prisma 7 no longer loads env files itself. Earlier files win.
-for (const file of [".env.local", ".env"]) {
-  if (existsSync(file)) process.loadEnvFile(file);
-}
+// Load .env / .env.local exactly like Next.js does
+loadEnvConfig(process.cwd());
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
+  // Not required for `prisma generate`, so an unset value must not throw
   datasource: { url: process.env.DATABASE_URL ?? "" },
 });

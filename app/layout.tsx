@@ -1,14 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { AuthProvider } from "@/components/auth";
 import { Inter } from "next/font/google";
 import Cart from "@/components/cart/cart";
 import { SanityLive } from "@/sanity/lib/live";
 import Header from "@/components/layout/Header";
 
 const inter = Inter({ subsets: ["latin"] });
-
-// Applies the saved theme before first paint to avoid a light/dark flash.
-const themeScript = `try{var t=localStorage.getItem("theme");if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
 
 export const viewport: Viewport = {
   themeColor: '#4f46e5',
@@ -19,7 +17,6 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"),
   title: "ByteDeal - Best Deals on Electronics, Fashion & More",
   description: "Discover amazing deals on electronics, fashion, home goods, and more at ByteDeal. Free shipping on orders over $15!",
   icons: {
@@ -30,6 +27,9 @@ export const metadata: Metadata = {
     ],
     apple: [
       { url: '/apple-touch-icon.png' },
+    ],
+    other: [
+      { rel: 'mask-icon', url: '/safari-pinned-tab.svg', color: '#4f46e5' },
     ],
   },
   manifest: '/site.webmanifest',
@@ -60,16 +60,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth" data-scroll-behavior="smooth" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
-      <body className={`${inter.className} antialiased bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-200`}>
-        <Header />
-        <main className="min-h-[calc(100vh-200px)]">{children}</main>
-        <Cart />
-        <SanityLive />
-      </body>
-    </html>
+    <AuthProvider>
+      <html lang="en" className="scroll-smooth">
+        <body className={`${inter.className} antialiased bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-200`}>
+          <Header />
+          <main className="min-h-[calc(100vh-200px)]">
+            {children}
+          </main>
+          <Cart />
+          <SanityLive />
+        </body>
+      </html>
+    </AuthProvider>
   );
 }

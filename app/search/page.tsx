@@ -7,10 +7,10 @@ type SearchPageProps = {
     searchParams: Promise<{ query?: string | string[] }>;
 };
 const SearchPage = async ({ searchParams }: SearchPageProps) => {
-    const raw = (await searchParams).query;
-    const query = (typeof raw === 'string' ? raw : '').trim().slice(0, 80);
+    const params = await searchParams;
+    const query = (typeof params.query === 'string' ? params.query : '').trim().slice(0, 100);
 
-    const products = await searchProducts(query);
+    const products = query ? await searchProducts(query) : [];
 
     return (
         <div>

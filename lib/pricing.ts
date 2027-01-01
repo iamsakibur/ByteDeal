@@ -1,17 +1,25 @@
+export const FREE_SHIPPING_THRESHOLD = 15;
+export const SHIPPING_FEE = 5;
 export const MAX_QUANTITY = 10;
-export const MAX_LINES = 50;
-export const FREE_SHIPPING_THRESHOLD_CENTS = 15_00;
-export const SHIPPING_CENTS = 5_00;
+export const PRIZE_PREFIX = "🎁 ";
 
-export const toCents = (price: number) => Math.round(price * 100);
+type Line = { price: number; quantity: number };
 
-export function calculateTotals(
-  lines: { unitCents: number; quantity: number }[],
-) {
-  const subtotalCents = lines.reduce((sum, l) => sum + l.unitCents * l.quantity, 0);
-  const count = lines.reduce((sum, l) => sum + l.quantity, 0);
-  const shippingCents =
-    count === 0 || subtotalCents >= FREE_SHIPPING_THRESHOLD_CENTS ? 0 : SHIPPING_CENTS;
+// All money maths is done in whole cents to avoid floating point errors
+export const toCents = (amount: number) => Math.round(amount * 100);
 
-  return { subtotalCents, shippingCents, totalCents: subtotalCents + shippingCents, count };
+export function getTotals(items: Line[]) {
+  const subtotal = items.reduce((sum, item) => sum + toCents(item.price) * item.quantity, 0);
+  const threshold = toCents(FREE_SHIPPING_THRESHOLD);
+  const shipping = items.length === 0 || subtotal >= threshold ? 0 : toCents(SHIPPING_FEE);
+
+  return {
+    subtotal: subtotal / 100,
+    shipping: shipping / 100,
+    total: (subtotal + shipping) / 100,
+    remainingForFreeShipping: Math.max(0, threshold - subtotal) / 100,
+  };
 }
+
+export const isPrize = (item: { price: number; title: string }) =>
+  item.price === 0 && item.title.startsWith(PRIZE_PREFIX);

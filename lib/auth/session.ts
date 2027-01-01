@@ -1,45 +1,47 @@
 import "server-only";
-import { createHash, randomBytes } from "node:crypto";
+import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
-import { cache } from "react";
-import prisma from "@/lib/prisma";
-import type { SessionUser } from "@/lib/types";
 
-const COOKIE = "bd_session";
-const MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
+const COOKIE = "session";
+const MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
-const digest = (token: string) => createHash("sha256").update(token).digest("hex");
-
-export const cookieOptions = {
-  httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "lax",
-  path: "/",
-} as const;
-
-export async function createSession(userId: string) {
-  const token = randomBytes(32).toString("base64url");
-  await prisma.session.deleteMany({ where: { userId, expiresAt: { lt: new Date() } } });
-  await prisma.session.create({
-    data: { id: digest(token), userId, expiresAt: new Date(Date.now() + MAX_AGE_SECONDS * 1000) },
-  });
-  (await cookies()).set(COOKIE, token, { ...cookieOptions, maxAge: MAX_AGE_SECONDS });
+function secret() {
+  const value = process.env.AUTH_SECRET;
+  if (!value || value.length < 32) {
+    throw new Error("AUTH_SECRET must be set and at least 32 characters long");
+  }
+  return new TextEncoder().encode(value);
 }
 
-export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
+export async function createSession(userId: string) {
+  const token = await new SignJWT()
+    .setProtectedHeader({ alg: "HS256" })
+    .setSubject(userId)
+    .setIssuedAt()
+    .setExpirationTime(`${MAX_AGE}s`)
+    .sign(secret());
+
+  (await cookies()).set(COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: MAX_AGE,
+  });
+}
+
+export async function readSessionUserId() {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
+  const key = secret();
+  try {
+    const { payload } = await jwtVerify(token, key, { algorithms: ["HS256"] });
+    return payload.sub ?? null;
+  } catch {
+    return null; // expired or tampered
+  }
+}
 
-  const session = await prisma.session.findUnique({
-    where: { id: digest(token) },
-    select: { expiresAt: true, user: { select: { id: true, name: true, email: true } } },
-  });
-  return session && session.expiresAt > new Date() ? session.user : null;
-});
-
-export async function destroySession() {
-  const store = await cookies();
-  const token = store.get(COOKIE)?.value;
-  if (token) await prisma.session.deleteMany({ where: { id: digest(token) } });
-  store.delete(COOKIE);
+export async function deleteSession() {
+  (await cookies()).delete(COOKIE);
 }

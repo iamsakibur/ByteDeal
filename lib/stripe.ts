@@ -3,9 +3,9 @@ import Stripe from "stripe";
 
 let stripe: Stripe | undefined;
 
-/** Created lazily so builds don't need the key. The SDK pins its own API version. */
+// Created on first use so `next build` works without the secret
 export function getStripe() {
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) throw new Error("STRIPE_SECRET_KEY is not set");
-  return (stripe ??= new Stripe(key));
+  return (stripe ??= new Stripe(key, { apiVersion: "2026-12-16.endive" }));
 }

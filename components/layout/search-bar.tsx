@@ -11,15 +11,14 @@ const HeaderSearchBar = () => {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (query.trim()) {
-            router.push(`/search?query=${encodeURIComponent(query.trim())}`);
+            router.push(`/search?query=${encodeURIComponent(query)}`);
         }
     };
 
     // Focus effect for better mobile UX
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
-            // Two instances exist (mobile/desktop); only the visible one should respond.
-            if ((e.ctrlKey || e.metaKey) && e.key === 'k' && inputRef.current?.offsetParent) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
                 e.preventDefault();
                 inputRef.current?.focus();
             }

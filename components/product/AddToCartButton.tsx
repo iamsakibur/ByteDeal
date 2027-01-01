@@ -4,7 +4,7 @@ import { Product } from "@/sanity.types";
 import { useCartStore } from "@/stores/cart-store";
 import { Loader2 } from "lucide-react";
 import React, { useState } from "react";
-import { useShallow } from "zustand/react/shallow";
+import { useShallow } from "zustand/shallow";
 
 type AddToCartButtonProps = {
   product: Product;
@@ -18,12 +18,20 @@ const AddToCartButton = ({ product }: AddToCartButtonProps) => {
   );
 
   const [isLoading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleAddToCart = async () => {
     setLoading(true);
-    await addItem(product._id);
-    setLoading(false);
-    open(); // the drawer also shows any error
+    setError("");
+    try {
+      await addItem(product._id);
+      open();
+    } catch (error) {
+      console.error("Error adding item to cart:", error);
+      setError("Could not add this item. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (!product.price) {
@@ -31,6 +39,7 @@ const AddToCartButton = ({ product }: AddToCartButtonProps) => {
   }
 
   return (
+    <>
     <button
       onClick={handleAddToCart}
       disabled={isLoading}
@@ -70,6 +79,12 @@ const AddToCartButton = ({ product }: AddToCartButtonProps) => {
         </>
       )}
     </button>
+    {error && (
+      <p role="alert" className="text-sm text-red-600">
+        {error}
+      </p>
+    )}
+    </>
   );
 };
 

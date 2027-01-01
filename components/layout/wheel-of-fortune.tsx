@@ -1,6 +1,6 @@
 "use client";
 
-import { claimPrize } from "@/actions/cart-actions";
+import { addWinningItemToCart } from "@/actions/cart-actions";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Product } from "@/sanity.types";
 import { urlFor } from "@/sanity/lib/image";
@@ -9,7 +9,7 @@ import { Loader2, ShoppingCart } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 import { useState } from "react";
-import { useShallow } from "zustand/react/shallow";
+import { useShallow } from "zustand/shallow";
 
 const COLORS = [
   ["#dc2626", "#ef4444"], // red gradient (deeper)
@@ -96,29 +96,26 @@ const WinningItem = ({
   product: Product;
   onClose: () => void;
 }) => {
-  const { setCart, open: openCart } = useCartStore(
-    useShallow((state) => ({ setCart: state.setCart, open: state.open }))
+  const { cartId, setCart, openCart } = useCartStore(
+    useShallow((state) => ({
+      cartId: state.cartId,
+      setCart: state.setCart,
+      openCart: state.open,
+    })),
   );
   const [isAdding, setIsAdding] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
 
   const handleAddToCart = async () => {
     setIsAdding(true);
-    setMessage(null);
     try {
-      const result = await claimPrize(product._id);
-      if (result.cart) {
-        setCart(result.cart);
-        openCart();
-        onClose();
-      } else {
-        setMessage(result.error);
-      }
+      setCart(await addWinningItemToCart(cartId, product));
+      openCart();
+      onClose();
     } catch (error) {
-      console.error(error);
-      setMessage("Could not claim the prize. Please try again.");
+      console.error("Could not claim prize:", error);
+    } finally {
+      setIsAdding(false);
     }
-    setIsAdding(false);
   };
 
   return (
@@ -196,10 +193,6 @@ const WinningItem = ({
           </div>
         </div>
 
-        {message && (
-          <p role="alert" className="mt-4 text-sm font-medium text-red-600">{message}</p>
-        )}
-
         <button
           onClick={handleAddToCart}
           disabled={isAdding}
@@ -244,7 +237,7 @@ type WheelOfFortuneProps = {
   winningIndex: number;
 };
 const WheelOfFortune = ({ products, winningIndex }: WheelOfFortuneProps) => {
-  const [isOpen, setIsOpen] = useState<boolean>(true);
+  const [isOpen, setIsOpen] = useState<boolean>(false);
 
   const [showWinningItem, setShowWininngItem] = useState<boolean>(false);
   const [isSpinning, setIsSpinning] = useState<boolean>(false);
@@ -252,8 +245,11 @@ const WheelOfFortune = ({ products, winningIndex }: WheelOfFortuneProps) => {
 
   const [wheelStyle, setWheelStyle] = useState<React.CSSProperties>({});
 
+  // Remove the automatic popup effect
+  // The wheel will now only show when explicitly triggered
+
   const handleSpin = () => {
-    if (isSpinning || hasSpun) {
+    if (isSpinning || hasSpun || products.length === 0) {
       return;
     }
 
@@ -292,7 +288,7 @@ const WheelOfFortune = ({ products, winningIndex }: WheelOfFortuneProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="max-h-[95vh] overflow-y-auto sm:max-w-[800px] p-0">
+      <DialogContent className="sm:max-w-[800px] p-0">
         <DialogTitle>
           <div className="p-6 text-center relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-red-500/20 to-orange-500/20 animate-pulse" />
@@ -358,10 +354,10 @@ const WheelOfFortune = ({ products, winningIndex }: WheelOfFortuneProps) => {
             className={`
                             absolute inset-0 flex items-center justify-center p-8
                             transition-all duration-1000 ease-in-out transform
-                            ${!showWinningItem ? "pointer-events-none scale-0 opacity-0 translate-y-full" : "scale-100 opacity-100 translate-y-0"}
+                            ${!showWinningItem ? "scale-0 opacity-0 translate-y-full" : "scale-100 opacity-100 translate-y-0"}
                         `}
           >
-            {hasSpun && !isSpinning && (
+            {hasSpun && !isSpinning && products[winningIndex] && (
               <WinningItem
                 product={products[winningIndex]}
                 onClose={() => setIsOpen(false)}
@@ -369,7 +365,6 @@ const WheelOfFortune = ({ products, winningIndex }: WheelOfFortuneProps) => {
             )}
           </div>
 
-          {!showWinningItem && (
           <button
             onClick={handleSpin}
             disabled={isSpinning || hasSpun}
@@ -382,6 +377,7 @@ const WheelOfFortune = ({ products, winningIndex }: WheelOfFortuneProps) => {
                             hover:shadow-[0_0_30px_rgba(234,179,8,0.8)]
                             hover:scale-105
                             disabled:opacity-50 disabled:cursor-not-allowed
+                            ${showWinningItem ? "opacity-0 scale-0 -translate-y-full" : ""}
                             before:absolute before:inset-0 before:bg-white/20 before:animate-[pulse_1s_ease-in-out_infinite]
                         `}
           >
@@ -423,7 +419,6 @@ const WheelOfFortune = ({ products, winningIndex }: WheelOfFortuneProps) => {
               </>
             )}
           </button>
-          )}
         </div>
       </DialogContent>
     </Dialog>

@@ -4,31 +4,24 @@ import { useEffect, useState, useRef, useSyncExternalStore } from 'react';
 
 type Theme = 'light' | 'dark' | 'system';
 
-const readTheme = () => (localStorage.getItem('theme') as Theme) || 'system';
+const THEME_EVENT = 'theme-change';
 
-const subscribe = (notify: () => void) => {
-  window.addEventListener('themechange', notify);
-  window.addEventListener('storage', notify);
+const subscribe = (onChange: () => void) => {
+  window.addEventListener(THEME_EVENT, onChange);
+  window.addEventListener('storage', onChange);
   return () => {
-    window.removeEventListener('themechange', notify);
-    window.removeEventListener('storage', notify);
+    window.removeEventListener(THEME_EVENT, onChange);
+    window.removeEventListener('storage', onChange);
   };
 };
 
+const readTheme = () => (localStorage.getItem('theme') as Theme | null) ?? 'system';
+
 const applyTheme = (theme: Theme) => {
-  if (theme === 'dark') {
-    document.documentElement.classList.add('dark');
-  } else if (theme === 'light') {
-    document.documentElement.classList.remove('dark');
-  } else {
-    // System theme
-    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    if (systemDark) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }
+  const dark =
+    theme === 'dark' ||
+    (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.toggle('dark', dark);
 };
 
 export default function ThemeToggle() {
@@ -36,13 +29,13 @@ export default function ThemeToggle() {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Follow the OS while "system" is selected.
+  // Keep the <html> class in step with the theme and the OS setting
   useEffect(() => {
-    applyTheme(currentTheme);
     const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = () => applyTheme(readTheme());
-    media.addEventListener('change', onChange);
-    return () => media.removeEventListener('change', onChange);
+    const apply = () => applyTheme(currentTheme);
+    apply();
+    media.addEventListener('change', apply);
+    return () => media.removeEventListener('change', apply);
   }, [currentTheme]);
 
   // Close dropdown when clicking outside
@@ -59,7 +52,7 @@ export default function ThemeToggle() {
 
   const setTheme = (theme: Theme) => {
     localStorage.setItem('theme', theme);
-    window.dispatchEvent(new Event('themechange'));
+    window.dispatchEvent(new Event(THEME_EVENT));
     setIsOpen(false);
   };
 

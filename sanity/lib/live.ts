@@ -12,5 +12,6 @@ if(!token) {
 export const { sanityFetch, SanityLive } = defineLive({
   client,
   serverToken: token,
-  browserToken: token,
+  // No draft mode in this app, so the token is never sent to the browser
+  browserToken: false,
 })

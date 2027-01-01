@@ -16,6 +16,9 @@ const bundleAnalyzer = withBundleAnalyzer({
 const nextConfig: NextConfig = {
   // Enable React Strict Mode for better development practices
   reactStrictMode: true,
+
+  // next-sanity 13: keep the classic caching model used by this app
+  cacheComponents: false,
   
   // Configure images for Next.js Image component
   images: {
@@ -37,7 +40,7 @@ const nextConfig: NextConfig = {
   
   // Production optimizations
   productionBrowserSourceMaps: false, // Enable for debugging production builds if needed
-  poweredByHeader: false,
+  compress: true, // Gzip compression is enabled by default in production
   
   // Configure headers
   async headers() {
@@ -63,6 +66,25 @@ const nextConfig: NextConfig = {
     ];
   },
   
+  // Configure redirects
+  async redirects() {
+    return [
+      // Add your redirects here
+      // Example:
+      // {
+      //   source: '/old-path',
+      //   destination: '/new-path',
+      //   permanent: true,
+      // },
+    ];
+  },
+  
+  // Configure rewrites
+  async rewrites() {
+    return [
+      // Add your rewrites here
+    ];
+  },
 };
 
 // Conditionally apply bundle analyzer

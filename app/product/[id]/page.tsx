@@ -9,19 +9,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import React from 'react'
 
-type Props = { params: Promise<{ id: string }> };
+// Demo marketing numbers: these are random, not real stock or sales data
+const randomBetween = (min: number, max: number) => min + Math.floor(Math.random() * (max - min + 1));
 
-// Render each product on first visit, then serve it from cache (refreshed by Sanity Live).
-export const generateStaticParams = async () => [];
-
-export async function generateMetadata({ params }: Props) {
-    const product = await getProductById((await params).id);
-    return product?.title
-        ? { title: `${product.title} | ByteDeal`, description: product.description }
-        : {};
-}
-
-const ProductPage = async ({ params }: Props) => {
+const ProductPage = async ({ params }: { params: Promise<{ id: string }> } ) => {
     const { id } = await params;
     const product = await getProductById(id);
 
@@ -59,6 +50,9 @@ const ProductPage = async ({ params }: Props) => {
                 🔥 FLASH SALE - 80% OFF 🔥
                 </h1>
                 <div className='flex flex-col items-center gap-2'>
+                    <p className='text-center text-red-500 text-sm md:text-base font-semibold animate-pulse'>
+                        ⚡️ Only {randomBetween(1, 10)} items left at this price!
+                    </p>
                     <div className='bg-red-100 text-red-600 px-3 py-1 rounded-full text-sm'>
                         ⏰ Offer ends soon!
                     </div>
@@ -72,7 +66,7 @@ const ProductPage = async ({ params }: Props) => {
                 <div className='flex flex-wrap items-center justify-center gap-6 text-sm'>
                     <div className='flex items-center gap-2'>
                         <span className='text-yellow-600 text-xl'>🚚</span>
-                        <span className='font-medium'>Free Shipping on $15+</span>
+                        <span className='font-medium'>Free Express Shipping</span>
                     </div>
                     <div className='flex items-center gap-2'>
                         <span className='text-yellow-600 text-xl'>✨</span>
@@ -98,8 +92,7 @@ const ProductPage = async ({ params }: Props) => {
                                 priority
                                 className='object-cover hover:scale-105 transition-transform duration-300'
                                 alt={product.title ?? 'Product Image'}
-                                sizes='(min-width: 768px) 50vw, 100vw'
-                                src={urlFor(product.image).width(1200).fit('max').auto('format').url()}
+                                src={urlFor(product.image).url()}
                             />
                         </div>
                     </div>
@@ -145,6 +138,10 @@ const ProductPage = async ({ params }: Props) => {
                             </span>
                         </div>
 
+                        <div className='flex items-center gap-2 text-xs text-gray-600'>
+                            <span className='inline-block w-2 h-2 bg-green-500 rounded-full animate-pulse'></span>
+                            <span>{randomBetween(20, 69)} people bought in the last hour</span>
+                        </div>
                     </div>
 
                     <div className='bg-gradient-to-r from-yellow-500/20 to-yellow-600/20 p-4 rounded-xl mt-4'>

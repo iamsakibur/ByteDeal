@@ -48,6 +48,7 @@ export default function NotFound() {
                 type="search"
                 name="query"
                 aria-label="Search our site"
+                required
                 placeholder="Search our site..."
                 className="w-full py-3 px-4 pl-12 border border-gray-300 dark:border-indigo-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 bg-transparent dark:bg-indigo-900/20 dark:text-indigo-100 dark:placeholder-indigo-400"
               />

@@ -1,0 +1,16 @@
+import AuthForm from "@/components/auth/auth-form";
+import { safeRedirectPath } from "@/lib/auth/redirect";
+
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirect_url?: string }>;
+}) {
+  const { redirect_url } = await searchParams;
+
+  return (
+    <div className="flex min-h-screen items-center justify-center">
+      <AuthForm mode="sign-up" redirectUrl={safeRedirectPath(redirect_url)} />
+    </div>
+  );
+}

@@ -1,96 +1,113 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { randomBytes } from "node:crypto";
+import { headers } from "next/headers";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
-import { hashPassword, verifyPassword } from "@/lib/auth/password";
-import { createSession, destroySession } from "@/lib/auth/session";
-import { forgetGuestCart, mergeGuestCart } from "@/lib/server/cart";
-import { safeRedirectPath } from "@/lib/utils";
+import { hashPassword, isPasswordHash, verifyPassword } from "@/lib/auth/password";
+import { createSession, deleteSession } from "@/lib/auth/session";
+import { currentUser } from "@/lib/auth/server";
+import { safeRedirectPath } from "@/lib/auth/redirect";
+import { isRateLimited } from "@/lib/auth/rate-limit";
 
-export type AuthState = { error?: string; name?: string; email?: string };
+export type AuthState = { error?: string; redirectTo?: string };
 
-const email = z.string().trim().toLowerCase().pipe(z.email().max(254));
-const signUpSchema = z.object({
-  name: z.string().trim().min(1, "Enter your name").max(80),
-  email,
-  password: z.string().min(8, "Password needs at least 8 characters").max(128),
+const signInSchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email")),
+  password: z.string().min(8, "Password must be at least 8 characters").max(128),
 });
-const signInSchema = z.object({ email, password: z.string().min(1).max(128) });
+const signUpSchema = signInSchema.extend({
+  firstName: z.string().trim().min(1, "Enter your name").max(80),
+});
 
-// Per-instance brute-force brake. Use a shared store if you run several instances.
-const failures = new Map<string, { count: number; resetAt: number }>();
-const isLocked = (key: string) => {
-  const entry = failures.get(key);
-  return Boolean(entry && entry.resetAt > Date.now() && entry.count >= 5);
+const limited = async (email: string) => {
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  return isRateLimited(`${ip}:${email}`);
 };
-const recordFailure = (key: string) => {
-  const entry = failures.get(key);
-  if (failures.size > 10_000) failures.clear();
-  failures.set(
-    key,
-    entry && entry.resetAt > Date.now()
-      ? { ...entry, count: entry.count + 1 }
-      : { count: 1, resetAt: Date.now() + 15 * 60_000 },
+
+// Used to keep response time equal when the account does not exist
+let dummyHash: Promise<string> | undefined;
+
+// Existing accounts may be stored with mixed-case emails
+// The exact comparison guards against "_" and "%" acting as wildcards in ILIKE
+const findByEmail = async (email: string) => {
+  const matches = await prisma.user.findMany({
+    where: { email: { equals: email, mode: "insensitive" } },
+  });
+  return matches.find((user) => user.email.toLowerCase() === email) ?? null;
+};
+
+export async function signIn(_: AuthState, formData: FormData): Promise<AuthState> {
+  const parsed = signInSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const { email, password } = parsed.data;
+  if (await limited(email)) return { error: "Too many attempts. Try again later." };
+
+  const user = await findByEmail(email);
+  const hasPassword = user ? isPasswordHash(user.imageUrl) : false;
+  const valid = await verifyPassword(
+    password,
+    hasPassword ? user!.imageUrl : await (dummyHash ??= hashPassword(randomBytes(16).toString("hex"))),
   );
-};
+  if (!user || !hasPassword || !valid) return { error: "Invalid email or password" };
 
-async function finishSignIn(userId: string, formData: FormData): Promise<never> {
-  await createSession(userId);
-  await mergeGuestCart(userId);
-  redirect(safeRedirectPath(formData.get("redirect_url")));
+  await createSession(user.id);
+  return { redirectTo: safeRedirectPath(formData.get("redirect_url")) };
 }
 
 export async function signUp(_: AuthState, formData: FormData): Promise<AuthState> {
-  const raw = { name: String(formData.get("name") ?? ""), email: String(formData.get("email") ?? "") };
-  const parsed = signUpSchema.safeParse({ ...raw, password: formData.get("password") });
-  if (!parsed.success) return { ...raw, error: parsed.error.issues[0].message };
+  const parsed = signUpSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const { email, password, firstName } = parsed.data;
+  if (await limited(email)) return { error: "Too many attempts. Try again later." };
 
-  const { name, password } = parsed.data;
+  const existing = await findByEmail(email);
+  // Accounts created by Clerk have no password. Without email verification anyone
+  // could claim them, so claiming is opt-in.
+  const claimable =
+    existing &&
+    !isPasswordHash(existing.imageUrl) &&
+    process.env.ALLOW_LEGACY_ACCOUNT_CLAIM === "true";
+  if (existing && !claimable) return { error: "An account with this email already exists" };
+
   const passwordHash = await hashPassword(password);
-  const existing = await prisma.user.findUnique({ where: { email: parsed.data.email } });
-  if (existing?.passwordHash) return { ...raw, error: "An account with this email already exists." };
-
   let userId: string;
-  try {
-    userId = await prisma.$transaction(async (tx) => {
-      // A leftover Clerk row is replaced, not adopted: email ownership is unverified,
-      // so the new account must not inherit the old one's id, cart or history.
-      if (existing) await tx.user.delete({ where: { id: existing.id } });
-      const user = await tx.user.create({ data: { name, email: parsed.data.email, passwordHash } });
-      return user.id;
+
+  if (existing) {
+    // Keep the old id so the saved cart and past orders stay linked
+    const { count } = await prisma.user.updateMany({
+      where: { id: existing.id, imageUrl: existing.imageUrl },
+      data: { name: firstName, imageUrl: passwordHash },
     });
-  } catch (error) {
-    console.error("Sign up failed", error);
-    return { ...raw, error: "Could not create the account. Please try again." };
+    if (count !== 1) return { error: "Please try again" };
+    userId = existing.id;
+  } else {
+    userId = `user_${randomBytes(16).toString("hex")}`;
+    try {
+      await prisma.user.create({
+        data: { id: userId, name: firstName, email, imageUrl: passwordHash },
+      });
+    } catch (error) {
+      // Unique email: another request created it first
+      if ((error as { code?: string }).code === "P2002") {
+        return { error: "An account with this email already exists" };
+      }
+      throw error;
+    }
   }
-  return finishSignIn(userId, formData);
-}
 
-export async function signIn(_: AuthState, formData: FormData): Promise<AuthState> {
-  const raw = { email: String(formData.get("email") ?? "") };
-  const parsed = signInSchema.safeParse({ ...raw, password: formData.get("password") });
-  const invalid = { ...raw, error: "Invalid email or password." };
-  if (!parsed.success) return invalid;
-
-  const key = parsed.data.email;
-  if (isLocked(key)) return { ...raw, error: "Too many attempts. Try again in 15 minutes." };
-
-  const user = await prisma.user.findUnique({ where: { email: key } });
-  // Hash even for unknown emails so response time doesn't reveal which accounts exist.
-  const ok = user?.passwordHash
-    ? await verifyPassword(parsed.data.password, user.passwordHash)
-    : (await hashPassword(parsed.data.password), false);
-
-  if (!user || !ok) {
-    recordFailure(key);
-    return invalid;
-  }
-  failures.delete(key);
-  return finishSignIn(user.id, formData);
+  await createSession(userId);
+  return { redirectTo: safeRedirectPath(formData.get("redirect_url")) };
 }
 
 export async function signOut() {
-  await destroySession();
-  await forgetGuestCart();
+  await deleteSession();
+}
+
+/** Safe user data for client components. */
+export async function getSessionUser() {
+  const user = await currentUser();
+  return user
+    ? { id: user.id, firstName: user.firstName, email: user.emailAddresses[0].emailAddress }
+    : null;
 }
