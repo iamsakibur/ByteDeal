@@ -1,25 +1,49 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useSyncExternalStore } from 'react';
 
 type Theme = 'light' | 'dark' | 'system';
 
+const readTheme = () => (localStorage.getItem('theme') as Theme) || 'system';
+
+const subscribe = (notify: () => void) => {
+  window.addEventListener('themechange', notify);
+  window.addEventListener('storage', notify);
+  return () => {
+    window.removeEventListener('themechange', notify);
+    window.removeEventListener('storage', notify);
+  };
+};
+
+const applyTheme = (theme: Theme) => {
+  if (theme === 'dark') {
+    document.documentElement.classList.add('dark');
+  } else if (theme === 'light') {
+    document.documentElement.classList.remove('dark');
+  } else {
+    // System theme
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (systemDark) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }
+};
+
 export default function ThemeToggle() {
-  const [currentTheme, setCurrentTheme] = useState<Theme>('system');
+  const currentTheme = useSyncExternalStore(subscribe, readTheme, () => 'system' as Theme);
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Initialize theme on client side
+  // Follow the OS while "system" is selected.
   useEffect(() => {
-    const storedTheme = localStorage.getItem('theme') as Theme;
-    if (storedTheme) {
-      setCurrentTheme(storedTheme);
-      applyTheme(storedTheme);
-    } else {
-      setCurrentTheme('system');
-      applyTheme('system');
-    }
-  }, []);
+    applyTheme(currentTheme);
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => applyTheme(readTheme());
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, [currentTheme]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -33,26 +57,9 @@ export default function ThemeToggle() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const applyTheme = (theme: Theme) => {
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else if (theme === 'light') {
-      document.documentElement.classList.remove('dark');
-    } else {
-      // System theme
-      const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (systemDark) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-    }
-  };
-
   const setTheme = (theme: Theme) => {
-    setCurrentTheme(theme);
     localStorage.setItem('theme', theme);
-    applyTheme(theme);
+    window.dispatchEvent(new Event('themechange'));
     setIsOpen(false);
   };
 

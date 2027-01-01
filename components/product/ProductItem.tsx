@@ -1,3 +1,4 @@
+import { formatPrice } from '@/lib/utils';
 import { Product } from '@/sanity.types';
 import { urlFor } from '@/sanity/lib/image';
 import Image from 'next/image';
@@ -17,11 +18,11 @@ const ProductItem = ({ product }: ProductItemProps) => {
         <div className='relative h-48 w-full bg-white dark:bg-gray-700/50'>
             {product.image && (
                 <Image
-                    src={urlFor(product.image).width(256).url()}
+                    src={urlFor(product.image).width(512).fit('max').auto('format').url()}
                     alt={product.title || 'Product Image'}
                     fill
+                    sizes='(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw'
                     className='object-contain p-2 transition-opacity duration-200 hover:opacity-90'
-                    loading='lazy'
                 />
             )}
         </div>
@@ -30,11 +31,8 @@ const ProductItem = ({ product }: ProductItemProps) => {
             <h3 className='text-sm font-medium line-clamp-2 h-10 mb-1 dark:text-gray-100'>{product.title}</h3>
             <div className='flex flex-col'>
                 <div className='flex items-center gap-2'>
-                    <span className='text-lg font-bold text-red-500 dark:text-red-400'>${(product.price || 0).toFixed(2)}</span>
-                    <span className='text-sm text-gray-400 line-through dark:text-gray-500'>${((product.price || 0) * 5).toFixed(2)}</span>
-                </div>
-                <div className='text-xs text-green-500 dark:text-green-400 font-semibold mb-2'>
-                    🔥 {100 + Math.abs(product._id.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0) % 500)}+ sold in last 24h
+                    <span className='text-lg font-bold text-red-500 dark:text-red-400'>{formatPrice(product.price || 0)}</span>
+                    <span className='text-sm text-gray-400 line-through dark:text-gray-500'>{formatPrice((product.price || 0) * 5)}</span>
                 </div>
                 <Link 
                     href={`/product/${product._id}`}

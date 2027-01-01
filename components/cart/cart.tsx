@@ -1,79 +1,63 @@
 "use client";
 
-import { createCheckoutSession } from "@/actions/stripe-actons";
-import { formatPrice } from "@/lib/utils";
+import { createCheckoutSession } from "@/actions/checkout-actions";
+import { FREE_SHIPPING_THRESHOLD_CENTS, MAX_QUANTITY } from "@/lib/pricing";
+import { formatCents } from "@/lib/utils";
 import { useCartStore } from "@/stores/cart-store";
 import { ShoppingCart, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import React, { useEffect, useMemo, useState } from "react";
-import { useShallow } from "zustand/shallow";
+import React, { useEffect, useState } from "react";
+import { useShallow } from "zustand/react/shallow";
+
+const QUANTITIES = Array.from({ length: MAX_QUANTITY }, (_, i) => i + 1);
 
 const Cart = () => {
-  const {
-    cartId,
-    syncWithUser,
-    setLoaded,
-    isOpen,
-    close,
-    getTotalItems,
-    items,
-    updateQuantity,
-    removeItem,
-    getTotalPrice,
-  } = useCartStore(
+  const { cart, isOpen, error, close, load, updateQuantity } = useCartStore(
     useShallow((state) => ({
-      cartId: state.cartId,
-      removeItem: state.removeItem,
-      updateQuantity: state.updateQuantity,
-      close: state.close,
+      cart: state.cart,
       isOpen: state.isOpen,
-      syncWithUser: state.syncWithUser,
-      setLoaded: state.setLoaded,
-      getTotalItems: state.getTotalItems,
-      items: state.items,
-      getTotalPrice: state.getTotalPrice,
+      error: state.error,
+      close: state.close,
+      load: state.load,
+      updateQuantity: state.updateQuantity,
     }))
   );
+  const { items, subtotalCents, shippingCents, totalCents, count } = cart;
+  const remainingCents = Math.max(0, FREE_SHIPPING_THRESHOLD_CENTS - subtotalCents);
+
+  const [loadingProceed, setLoadingProceed] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
   useEffect(() => {
-    const initCart = async () => {
-      await useCartStore.persist.rehydrate();
-      await syncWithUser();
-      setLoaded(true);
+    void load();
+    // Restoring from the back/forward cache (e.g. returning from Stripe) keeps old state.
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) {
+        setLoadingProceed(false);
+        void load();
+      }
     };
-    initCart();
-  }, [syncWithUser, setLoaded]);
-
-  const totalPrice = useMemo(() => getTotalPrice(), [getTotalPrice]);
-  const freeShippingAmount = 15;
-  const remainingForFreeShipping = useMemo(() => {
-    return Math.max(0, freeShippingAmount - totalPrice);
-  }, [totalPrice]);
-
-  const [loadingProceed, setLoadingProceed] = useState<boolean>(false);
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, [load]);
 
   const handleCheckout = async () => {
-    if (!cartId || loadingProceed) {
-      return;
-    }
-
+    if (loadingProceed) return;
+    setLoadingProceed(true);
+    setCheckoutError(null);
     try {
-      setLoadingProceed(true);
-      const checkoutUrl = await createCheckoutSession(cartId);
-
-      if (checkoutUrl) {
-        window.location.href = checkoutUrl;
-      } else {
-        console.error("Failed to create checkout session");
-        // Consider adding user feedback here
+      const result = await createCheckoutSession();
+      if ("url" in result) {
+        window.location.assign(result.url);
+        return; // stay disabled while the browser navigates
       }
-    } catch (error) {
-      console.error("Error during checkout:", error);
-      // Consider adding user feedback here
-    } finally {
-      setLoadingProceed(false);
+      setCheckoutError(result.error);
+    } catch (e) {
+      console.error(e);
+      setCheckoutError("Could not start checkout. Please try again.");
     }
+    setLoadingProceed(false);
   };
 
   return (
@@ -101,7 +85,7 @@ const Cart = () => {
                 Your Cart
               </h2>
               <span className="bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-200 px-3 py-1 rounded-full text-sm font-medium transition-colors duration-200">
-                {getTotalItems()} {getTotalItems() === 1 ? "item" : "items"}
+                {count} {count === 1 ? "item" : "items"}
               </span>
             </div>
             <button
@@ -112,6 +96,12 @@ const Cart = () => {
               <X className="w-5 h-5" />
             </button>
           </div>
+
+          {(error || checkoutError) && (
+            <p role="alert" className="px-6 py-2 text-sm text-red-600 dark:text-red-400">
+              {checkoutError ?? error}
+            </p>
+          )}
 
           {/* Cart Items */}
           <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
@@ -138,37 +128,33 @@ const Cart = () => {
               <div className="divide-y">
                 {items.map((item) => (
                   <div
-                    key={"cart-item-" + item.id}
+                    key={`${item.productId}-${item.isPrize}`}
                     className="flex gap-4 p-4 hover:bg-gray-50 dark:hover:bg-gray-800/50 rounded-xl transition-all duration-200 hover:shadow-sm dark:hover:shadow-gray-800/20"
                   >
                     <div className="relative w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 border border-gray-200 dark:border-gray-700">
-                      <Image
-                        src={item.image}
-                        alt={item.title}
-                        fill
-                        className="object-cover"
-                        sizes="80px"
-                      />
+                      {item.image && (
+                        <Image src={item.image} alt={item.title} fill className="object-cover" sizes="80px" />
+                      )}
                     </div>
                     <div className="flex-1 min-w-0">
                       <h3 className="font-medium text-gray-900 dark:text-gray-100 truncate">
-                        {item.title}
+                        {item.isPrize ? `🎁 ${item.title}` : item.title}
                       </h3>
                       <div className="text-sm font-medium text-gray-900 dark:text-white mt-1">
-                        {formatPrice(item.price)}
+                        {!item.available ? "No longer available" : item.isPrize ? "FREE (prize)" : formatCents(item.unitCents)}
                       </div>
                       <div className="flex items-center gap-3 mt-3">
                         <select
                           value={item.quantity}
                           onChange={(e) =>
-                            updateQuantity(item.id, Number(e.target.value))
+                            updateQuantity(item, Number(e.target.value))
                           }
                           className="border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-1.5 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200 focus:ring-2 focus:ring-black dark:focus:ring-white focus:ring-offset-2 focus:outline-none transition-shadow hover:border-gray-300 dark:hover:border-gray-600 focus:border-black dark:focus:border-white"
                           aria-label={`Quantity for ${item.title}`}
                         >
-                          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
+                          {(item.isPrize ? [1] : QUANTITIES).map((num) => (
                             <option
-                              key={`cart-qty-select-${item.id}-${num}`}
+                              key={`qty-${item.productId}-${num}`}
                               value={num}
                               className="bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200"
                             >
@@ -177,7 +163,7 @@ const Cart = () => {
                           ))}
                         </select>
                         <button
-                          onClick={() => removeItem(item.id)}
+                          onClick={() => updateQuantity(item, 0)}
                           className="text-sm text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-200 transition-colors font-medium px-2 py-1 rounded-md hover:bg-red-50 dark:hover:bg-red-900/30"
                           aria-label={`Remove ${item.title} from cart`}
                         >
@@ -195,12 +181,12 @@ const Cart = () => {
           {items.length > 0 && (
             <div className="border-t">
               {/* Shipping progress */}
-              {remainingForFreeShipping > 0 ? (
+              {remainingCents > 0 ? (
                 <div className="p-4 bg-blue-50 dark:bg-blue-900/30 border-b border-blue-100 dark:border-blue-800/50">
                   <div className="flex items-center gap-2 text-blue-800 dark:text-blue-200 mb-2">
                     <span className="text-lg">🚚</span>
                     <span className="font-medium">
-                      Add {formatPrice(remainingForFreeShipping)} more for FREE
+                      Add {formatCents(remainingCents)} more for FREE
                       shipping
                     </span>
                   </div>
@@ -208,7 +194,7 @@ const Cart = () => {
                     <div
                       className="bg-blue-600 dark:bg-blue-400 h-2 rounded-full transition-all duration-700 ease-out"
                       style={{
-                        width: `${Math.min(100, (totalPrice / freeShippingAmount) * 100)}%`,
+                        width: `${Math.min(100, (subtotalCents / FREE_SHIPPING_THRESHOLD_CENTS) * 100)}%`,
                         transitionProperty: "width, background-color",
                       }}
                     />
@@ -233,7 +219,7 @@ const Cart = () => {
                       Subtotal
                     </span>
                     <span className="font-medium text-gray-900 dark:text-white">
-                      {formatPrice(totalPrice)}
+                      {formatCents(subtotalCents)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
@@ -241,9 +227,7 @@ const Cart = () => {
                       Shipping
                     </span>
                     <span className="font-medium text-gray-900 dark:text-white">
-                      {remainingForFreeShipping > 0
-                        ? "Calculated at checkout"
-                        : "FREE"}
+                      {shippingCents === 0 ? "FREE" : formatCents(shippingCents)}
                     </span>
                   </div>
                 </div>
@@ -254,7 +238,7 @@ const Cart = () => {
                       Total
                     </span>
                     <span className="font-bold text-lg text-gray-900 dark:text-white">
-                      {formatPrice(totalPrice)}
+                      {formatCents(totalCents)}
                     </span>
                   </div>
 

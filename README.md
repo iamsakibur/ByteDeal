@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ByteDeal
 
-## Getting Started
+Next.js 16, Sanity, Stripe Checkout, Prisma 7 (PostgreSQL), email/password auth.
 
-First, run the development server:
+## Setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Needs Node 22.12+ and pnpm.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+    cp .env.example .env.local   # fill in values
+    pnpm install
+    pnpm db:push                 # NEW database only
+    pnpm dev
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Upgrading an existing database
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Back up, then run `prisma/manual/upgrade-from-clerk.sql` once **instead of** `db:push`.
+It empties cart line items. Old Clerk users must sign up again with the same email.
 
-## Learn More
+## Stripe
 
-To learn more about Next.js, take a look at the following resources:
+Webhook endpoint: `/api/stripe/webhook`, API version `2026-12-16.endive`, events
+`checkout.session.completed` and `checkout.session.async_payment_succeeded`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+    stripe listen --forward-to localhost:3000/api/stripe/webhook
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Held back on purpose
 
-## Deploy on Vercel
+- `prisma` stays on 7: Prisma 8 replaces `@prisma/client` and needs a rewrite.
+- `typescript` 6 and `eslint` 9: the Next.js lint plugins don't support 7 / 10 yet.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Not included
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Password reset, email verification, promo codes (the Sanity schema exists but is unused),
+stock tracking, refunds. Login rate limiting is in memory, per server instance.

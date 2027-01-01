@@ -4,10 +4,11 @@ import { searchProducts } from '@/sanity/lib/query';
 import React from 'react';
 
 type SearchPageProps = {
-    searchParams: Promise<{ query: string }>;
+    searchParams: Promise<{ query?: string | string[] }>;
 };
 const SearchPage = async ({ searchParams }: SearchPageProps) => {
-    const { query } = await searchParams;
+    const raw = (await searchParams).query;
+    const query = (typeof raw === 'string' ? raw : '').trim().slice(0, 80);
 
     const products = await searchProducts(query);
 

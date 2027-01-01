@@ -32,24 +32,12 @@ const nextConfig: NextConfig = {
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
   },
   
-  // Turbopack configuration (moved from experimental.turbo)
-  turbopack: {
-    // Add any Turbopack-specific configuration here
-  },
-  
-  // Environment variables that should be exposed to the browser
-  env: {
-    NEXT_PUBLIC_SANITY_PROJECT_ID: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID,
-    NEXT_PUBLIC_SANITY_DATASET: process.env.NEXT_PUBLIC_SANITY_DATASET,
-    NEXT_PUBLIC_SANITY_API_VERSION: process.env.NEXT_PUBLIC_SANITY_API_VERSION || '2024-01-01',
-  },
-  
   // Configure page extensions
   pageExtensions: ['tsx', 'ts', 'jsx', 'js'],
   
   // Production optimizations
   productionBrowserSourceMaps: false, // Enable for debugging production builds if needed
-  compress: true, // Gzip compression is enabled by default in production
+  poweredByHeader: false,
   
   // Configure headers
   async headers() {
@@ -67,33 +55,14 @@ const nextConfig: NextConfig = {
             value: 'DENY',
           },
           {
-            key: 'X-XSS-Protection',
-            value: '1; mode=block',
+            key: 'Referrer-Policy',
+            value: 'strict-origin-when-cross-origin',
           },
         ],
       },
     ];
   },
   
-  // Configure redirects
-  async redirects() {
-    return [
-      // Add your redirects here
-      // Example:
-      // {
-      //   source: '/old-path',
-      //   destination: '/new-path',
-      //   permanent: true,
-      // },
-    ];
-  },
-  
-  // Configure rewrites
-  async rewrites() {
-    return [
-      // Add your rewrites here
-    ];
-  },
 };
 
 // Conditionally apply bundle analyzer

@@ -3,11 +3,11 @@
 
 import React from "react";
 import Link from "next/link";
-import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
+import UserMenu from "../auth/UserMenu";
 import { X } from "lucide-react";
 import ThemeToggle from "../toggle-theme";
 import { useCartStore } from "@/stores/cart-store";
-import { useShallow } from "zustand/shallow";
+import { useShallow } from "zustand/react/shallow";
 
 type MobileMenuProps = {
   isOpen: boolean;
@@ -16,10 +16,8 @@ type MobileMenuProps = {
 };
 
 const MobileMenu = ({ isOpen, onClose, categorySelector }: MobileMenuProps) => {
-  const { getTotalItems } = useCartStore(
-    useShallow((state) => ({
-      getTotalItems: state.getTotalItems,
-    }))
+  const { count, openCart } = useCartStore(
+    useShallow((state) => ({ count: state.cart.count, openCart: state.open }))
   );
 
   // Prevent background scrolling when menu is open
@@ -27,11 +25,11 @@ const MobileMenu = ({ isOpen, onClose, categorySelector }: MobileMenuProps) => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = "auto";
+      document.body.style.overflow = "";
     }
     
     return () => {
-      document.body.style.overflow = "auto";
+      document.body.style.overflow = "";
     };
   }, [isOpen]);
 
@@ -83,77 +81,33 @@ const MobileMenu = ({ isOpen, onClose, categorySelector }: MobileMenuProps) => {
                 </h3>
                 {categorySelector}
               </div>
-              <MobileNavItem href="/sale" onClick={onClose}>
-                Sale
-              </MobileNavItem>
-              <MobileNavItem href="/new-arrivals" onClick={onClose}>
-                New Arrivals
-              </MobileNavItem>
-              <MobileNavItem href="/featured" onClick={onClose}>
-                Featured Products
-              </MobileNavItem>
-              <MobileNavItem href="/deals" onClick={onClose}>
-                Daily Deals
-              </MobileNavItem>
-            </div>
-
-            <div className="mt-8 border-t border-gray-200 pt-4 dark:border-gray-800">
-              <div className="space-y-1 px-4">
-                <MobileNavItem href="/account" onClick={onClose}>
-                  My Account
-                </MobileNavItem>
-                <MobileNavItem href="/orders" onClick={onClose}>
-                  My Orders
-                </MobileNavItem>
-                <MobileNavItem href="/wishlist" onClick={onClose}>
-                  Wishlist
-                </MobileNavItem>
-                <MobileNavItem href="/help" onClick={onClose}>
-                  Help Center
-                </MobileNavItem>
-              </div>
             </div>
           </nav>
 
           {/* Footer */}
           <div className="border-t border-gray-200 p-4 dark:border-gray-800">
             <div className="flex items-center justify-between">
-              <SignedIn>
-                <div className="flex items-center gap-3">
-                  <UserButton afterSignOutUrl="/" />
-                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Your Account
-                  </span>
-                </div>
-              </SignedIn>
-              
-              <SignedOut>
-                <SignInButton mode="modal">
-                  <button
-                    onClick={onClose}
-                    className="rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 px-4 py-2 text-sm font-medium text-white transition-all hover:from-indigo-700 hover:to-purple-700"
-                  >
-                    Sign In
-                  </button>
-                </SignInButton>
-              </SignedOut>
-              
+              <UserMenu onNavigate={onClose} />
+
               <ThemeToggle />
             </div>
             
             <div className="mt-4 flex justify-center">
-              <Link
-                href="/cart"
-                className="flex items-center gap-2 text-sm font-medium text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
-                onClick={onClose}
+              <button
+                type="button"
+                className="flex cursor-pointer items-center gap-2 text-sm font-medium text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
+                onClick={() => {
+                  onClose();
+                  openCart();
+                }}
               >
                 <span>View Cart</span>
-                {getTotalItems() > 0 && (
+                {count > 0 && (
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-xs text-white">
-                    {getTotalItems()}
+                    {count}
                   </span>
                 )}
-              </Link>
+              </button>
             </div>
           </div>
         </div>

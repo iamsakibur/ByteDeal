@@ -1,11 +1,10 @@
 "use client";
 import { formatPrice } from "@/lib/utils";
 import { Product } from "@/sanity.types";
-import { urlFor } from "@/sanity/lib/image";
 import { useCartStore } from "@/stores/cart-store";
 import { Loader2 } from "lucide-react";
 import React, { useState } from "react";
-import { useShallow } from "zustand/shallow";
+import { useShallow } from "zustand/react/shallow";
 
 type AddToCartButtonProps = {
   product: Product;
@@ -21,27 +20,10 @@ const AddToCartButton = ({ product }: AddToCartButtonProps) => {
   const [isLoading, setLoading] = useState(false);
 
   const handleAddToCart = async () => {
-    if (!product.title || product.price === undefined || !product.image) {
-      return;
-    }
     setLoading(true);
-
-    // Add the item to the cart
-    await new Promise((resolve) => setTimeout(resolve, 600));
-
-    addItem({
-      id: product._id,
-      title: product.title,
-      price: product.price,
-      image: urlFor(product.image).url(),
-      quantity: 1,
-      sanityProductId: product._id, // Use the product ID as the Sanity reference
-    });
-
-    // Analytics tracking removed as per user request
-
+    await addItem(product._id);
     setLoading(false);
-    open();
+    open(); // the drawer also shows any error
   };
 
   if (!product.price) {

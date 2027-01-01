@@ -1,42 +1,56 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 model User {
-  id       String @id
-  name     String
-  email    String @unique
-  imageUrl String
-  Cart     Cart?
+  id             String    @id @default(uuid())
+  name           String
+  email          String    @unique
+  // Null only for rows left over from the old Clerk setup.
+  passwordHash   String?
+  imageUrl       String    @default("")
+  prizeClaimedAt DateTime?
+  createdAt      DateTime  @default(now())
+  cart           Cart?
+  sessions       Session[]
 }
 
-model CartLineItem {
-  id              String @id
-  sanityProductId String
-  quantity        Int
+model Session {
+  // SHA-256 of the cookie token; the raw token is never stored.
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
 
-  title String
-  price Float
-  image String
-
-  cartId String
-  cart   Cart   @relation(references: [id], fields: [cartId], onDelete: Cascade)
+  @@index([userId])
 }
 
 model Cart {
-  id String @id
-  userId String? @unique
-  user   User?   @relation(references: [id], fields: [userId], onDelete: Cascade)
-  items CartLineItem[]
+  id     String         @id @default(uuid())
+  userId String?        @unique
+  user   User?          @relation(references: [id], fields: [userId], onDelete: Cascade)
+  items  CartLineItem[]
+}
+
+// Titles, prices and images are read from Sanity, never stored from the client.
+model CartLineItem {
+  id              String   @id @default(uuid())
+  sanityProductId String
+  quantity        Int
+  isPrize         Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  cartId          String
+  cart            Cart     @relation(references: [id], fields: [cartId], onDelete: Cascade)
+
+  @@unique([cartId, sanityProductId, isPrize])
+}
+
+model FulfilledSession {
+  id        String   @id
+  createdAt DateTime @default(now())
 }

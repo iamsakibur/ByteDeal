@@ -43,14 +43,16 @@ export default function NotFound() {
           </div>
           
           <div className="mt-10 max-w-md mx-auto">
-            <div className="relative">
+            <form action="/search" className="relative">
               <input
-                type="text"
+                type="search"
+                name="query"
+                aria-label="Search our site"
                 placeholder="Search our site..."
                 className="w-full py-3 px-4 pl-12 border border-gray-300 dark:border-indigo-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 bg-transparent dark:bg-indigo-900/20 dark:text-indigo-100 dark:placeholder-indigo-400"
               />
               <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-indigo-500 w-5 h-5" />
-            </div>
+            </form>
           </div>
         </div>
         

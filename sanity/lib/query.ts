@@ -2,13 +2,13 @@ import { Product, ProductCategory } from "@/sanity.types";
 import { sanityFetch } from "./live";
 
 export const getAllProducts = async () => {
-    const query = `*[_type == "product"]`;
+    const query = `*[_type == "product"] | order(_createdAt desc){_id, title, price, image}`;
     const products = await sanityFetch({ query: query });
     return products.data as Product[];
   };
   
   export const getAllCategories = async () => {
-    const query = `*[_type == "productCategory"]`;
+    const query = `*[_type == "productCategory" && defined(slug.current)] | order(title asc){_id, title, slug}`;
     const categories = await sanityFetch({ query: query });
     return categories.data as ProductCategory[];
   };
@@ -20,7 +20,7 @@ export const getAllProducts = async () => {
   };
   
   export const getProductsByCategorySlug = async (slug: string) => {
-    const query = `*[_type == "product" && references(*[_type == "productCategory" && slug.current == $slug][0]._id)]`;
+    const query = `*[_type == "product" && references(*[_type == "productCategory" && slug.current == $slug][0]._id)]{_id, title, price, image}`;
     const products = await sanityFetch({ query: query, params: { slug } });
     return products.data as Product[];
   };
@@ -32,14 +32,12 @@ export const getAllProducts = async () => {
   };
   
   export const searchProducts = async (searchQuery: string) => {
+    if (!searchQuery) return [];
     const query = `*[_type == "product" && (
-      title match "*" + $searchQuery + "*" ||
-      description match "*" + $searchQuery + "*" ||
-      category->title match "*" + $searchQuery + "*" ||
-      category->slug.current match "*" + $searchQuery + "*"
-    )]`;
-  
-    const products = await sanityFetch({ query: query, params: { searchQuery } });
+      [title, description, category->title, category->slug.current] match $term
+    )][0...48]{_id, title, price, image}`;
+
+    const products = await sanityFetch({ query, params: { term: `${searchQuery}*` } });
     return products.data as Product[];
   };
   

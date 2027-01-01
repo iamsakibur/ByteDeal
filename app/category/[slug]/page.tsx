@@ -1,15 +1,20 @@
 import SalesCampaignBanner from "@/components/layout/sales-campaign-banner"
 import ProductGrid from '@/components/product/product-grid';
 import { getCategoryBySlug, getProductsByCategorySlug } from '@/sanity/lib/query';
+import { notFound } from 'next/navigation';
 import React from 'react';
 
 type CategoryPageProps = {
     params: Promise<{ slug: string }>;
 };
+export const generateStaticParams = async () => [];
+
 const CategoryPage = async ({ params }: CategoryPageProps) => {
     const { slug } = await params;
 
     const [category, products] = await Promise.all([getCategoryBySlug(slug), getProductsByCategorySlug(slug)]);
+
+    if (!category) notFound();
 
     return (
         <div>

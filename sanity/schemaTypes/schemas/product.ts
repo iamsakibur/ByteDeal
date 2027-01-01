@@ -19,6 +19,7 @@ export const product = defineType({
             name: 'price',
             title: 'Price',
             type: 'number',
+            validation: (rule) => rule.required().positive().precision(2),
         }),
         defineField({
             name: 'image',
