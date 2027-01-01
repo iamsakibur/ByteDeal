@@ -5,9 +5,12 @@ Requires Node 22.21+ and pnpm.
 
 1. `cp .env.example .env` and fill it in. Clerk keys are no longer used.
 2. `pnpm install` (also generates the Prisma client)
-3. `pnpm dev`
+3. `pnpm exec prisma migrate deploy`
+4. `pnpm dev`
 
-The database tables and Sanity schema are unchanged: do **not** run `db push` or a migration.
+`pnpm build` applies pending Prisma migrations before building. Set `DATABASE_URL` to the
+intended PostgreSQL database for each deployment environment. Do not use `prisma db push`;
+schema changes must be committed as migrations.
 
 ## Stripe webhook
 Endpoint: `/api/stripe/webhook`. Events: `checkout.session.completed` and
